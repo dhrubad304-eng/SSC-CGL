@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operation CGL | Maths Command Center</title>
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN SYSTEM TOKENS
+═══════════════════════════════════════════ */
+:root{
+  --sf:#FF9933;--sfd:rgba(255,153,51,.12);--sfg:rgba(255,153,51,.38);
+  --gr:#138808;--grd:rgba(19,136,8,.12);--grg:rgba(19,136,8,.32);
+  --bg:#03080F;--bg2:#060e1c;--bg3:#0a1f44;
+  --su:rgba(255,255,255,.04);--su2:rgba(255,255,255,.08);
+  --bd:rgba(255,255,255,.09);--bds:rgba(255,153,51,.26);
+  --tx:#F8F9FA;--mu:rgba(248,249,250,.42);--mu2:rgba(248,249,250,.22);
+  --dg:#e05555;
+  --fn:'Segoe UI',system-ui,-apple-system,sans-serif;
+  --fm:'Courier New',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font-family:var(--fn)}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,153,51,.2);border-radius:2px}
+body::before{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(255,153,51,.018) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,153,51,.018) 1px,transparent 1px);
+  background-size:44px 44px;pointer-events:none;z-index:0}
+
+/* ── INTRO ── */
+#intro{position:fixed;inset:0;background:var(--bg);z-index:9999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  transition:opacity .8s ease}
+#intro.gone{opacity:0;pointer-events:none}
+.i-ico{font-size:54px;animation:lev 1.4s ease-in-out infinite alternate}
+@keyframes lev{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+.i-t{font-size:22px;font-weight:900;letter-spacing:5px;text-transform:uppercase;color:var(--sf)}
+.i-s{font-size:9.5px;letter-spacing:3px;color:var(--mu);text-transform:uppercase}
+.i-bar{width:200px;height:2px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin-top:4px}
+.i-fill{height:100%;background:linear-gradient(90deg,#FF9933,#F8F9FA,#138808);animation:ifill 2.6s ease forwards}
+@keyframes ifill{from{width:0}to{width:100%}}
+.i-cr{font-size:8.5px;letter-spacing:2.5px;color:rgba(248,249,250,.15);text-transform:uppercase}
+
+/* ── APP SHELL ── */
+.app{display:grid;grid-template-rows:52px 1fr;grid-template-columns:212px 1fr;height:100vh;position:relative;z-index:1}
+
+/* TOPBAR */
+.topbar{grid-column:1/-1;display:flex;align-items:center;padding:0 20px;gap:11px;
+  background:linear-gradient(90deg,#040b18,#061424,#040b18);
+  border-bottom:1px solid var(--bd);position:relative;z-index:50}
+.topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,#FF9933 25%,#F8F9FA 50%,#138808 75%,transparent);opacity:.5}
+.brand{display:flex;align-items:center;gap:9px;flex:1}
+.bico{width:28px;height:28px;border-radius:6px;background:linear-gradient(135deg,#FF9933,#c04400);
+  display:flex;align-items:center;justify-content:center;font-size:13px;
+  box-shadow:0 0 12px rgba(255,153,51,.3);flex-shrink:0}
+.bt{font-size:11px;font-weight:900;letter-spacing:2.5px;color:var(--sf);text-transform:uppercase}
+.bs{font-size:8px;color:var(--mu);letter-spacing:1px;text-transform:uppercase}
+.tpill{display:flex;align-items:center;gap:5px;padding:3px 10px;background:var(--su);
+  border:1px solid var(--bd);border-radius:20px;font-size:9px;color:var(--mu);flex-shrink:0}
+.tpill b{color:var(--tx);font-weight:700}
+.sdot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.08);transition:background .3s}
+.sdot.flash{background:var(--sf);animation:sdfl .7s ease}
+@keyframes sdfl{0%,100%{opacity:.3}50%{opacity:1}}
+.rnk-chip{display:flex;align-items:center;gap:7px;padding:5px 12px;
+  background:linear-gradient(135deg,var(--sfd),transparent);
+  border:1px solid var(--bds);border-radius:7px;margin-left:auto;flex-shrink:0}
+.rci{font-size:15px}.rcl{font-size:8px;color:var(--mu);text-transform:uppercase;letter-spacing:.8px}
+.rcn{font-size:10px;color:var(--sf);font-weight:800}
+.dateblk{font-size:8px;color:var(--mu);text-align:right;letter-spacing:.3px;line-height:1.7;font-family:var(--fm)}
+
+/* SIDEBAR */
+.sidebar{background:linear-gradient(180deg,#050e1d,#03080F);border-right:1px solid var(--bd);
+  padding:12px 0;overflow-y:auto;display:flex;flex-direction:column;z-index:10}
+.nl{padding:6px 16px 2px;font-size:7.5px;color:var(--mu);letter-spacing:2px;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:8px;padding:8px 16px;cursor:pointer;
+  border-left:2px solid transparent;font-size:11px;color:var(--mu);transition:all .15s}
+.ni:hover{background:var(--su);color:var(--tx)}
+.ni.active{background:linear-gradient(90deg,rgba(255,153,51,.1),transparent);border-left-color:var(--sf);color:var(--sf)}
+.ni-ic{font-size:13px;width:16px;text-align:center}
+.tribar{height:2px;margin:10px 13px;border-radius:1px;
+  background:linear-gradient(90deg,#FF9933 33.3%,rgba(248,249,250,.38) 33.3% 66.6%,#138808 66.6%)}
+.sb-box{margin:0 11px;padding:11px;background:var(--su);border:1px solid var(--bd);border-radius:9px}
+.sb-lbl{font-size:8px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.sb-pb{height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin-bottom:4px}
+.sb-pf{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--sf),var(--gr));transition:width .8s ease}
+.sb-pv{font-size:9px;color:var(--mu)}
+.sb-rst{margin:0 11px;padding:8px 11px;cursor:pointer;background:transparent;
+  border:1px solid rgba(224,85,85,.2);border-radius:7px;font-size:9px;
+  color:rgba(224,85,85,.45);text-transform:uppercase;letter-spacing:1px;
+  transition:all .2s;text-align:center}
+.sb-rst:hover{border-color:rgba(224,85,85,.5);color:var(--dg);background:rgba(224,85,85,.05)}
+.rst-confirm{margin:0 11px;padding:11px;background:rgba(224,85,85,.07);
+  border:1px solid rgba(224,85,85,.3);border-radius:7px;display:none}
+.rcc-msg{font-size:9px;color:rgba(248,249,250,.6);line-height:1.6;margin-bottom:9px}
+.rcc-btns{display:flex;gap:7px}
+.rcc-yes{flex:1;padding:6px;border-radius:5px;border:none;background:var(--dg);
+  color:#fff;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;cursor:pointer}
+.rcc-no{flex:1;padding:6px;border-radius:5px;border:1px solid var(--bd);background:transparent;
+  color:var(--mu);font-size:9px;cursor:pointer}
+.rcc-cd{font-family:var(--fm);margin-left:2px}
+.sb-ft{margin-top:auto;padding:10px 13px;font-size:7.5px;
+  color:rgba(248,249,250,.12);text-align:center;letter-spacing:.8px;text-transform:uppercase;line-height:1.9}
+
+/* MAIN */
+.main{overflow-y:auto;padding:22px;z-index:5;position:relative}
+.panel{display:none}.panel.active{display:block}
+
+/* ── SHARED ── */
+.sh{display:flex;align-items:flex-start;gap:11px;margin-bottom:20px}
+.sh-t{font-size:15px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--sf)}
+.sh-s{font-size:9px;color:var(--mu);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.sh-ln{flex:1;height:1px;background:linear-gradient(90deg,var(--bd),transparent);margin-top:10px}
+.gc{background:var(--su);border:1px solid var(--bd);border-radius:12px;padding:16px;transition:.2s}
+.btn{padding:8px 16px;border-radius:7px;border:none;font-size:10.5px;font-weight:800;
+  letter-spacing:.8px;text-transform:uppercase;cursor:pointer;transition:.18s;font-family:var(--fn)}
+.btn-p{background:linear-gradient(135deg,#FF9933,#d04000);color:#000;box-shadow:0 3px 12px rgba(255,153,51,.25)}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(255,153,51,.35)}
+.btn-g{background:linear-gradient(135deg,#138808,#0a5806);color:#fff}
+.btn-s{background:var(--su);color:var(--mu);border:1px solid var(--bd)}
+.btn-s:hover{background:var(--su2);color:var(--tx)}
+.ldot{width:6px;height:6px;border-radius:50%;display:inline-block;flex-shrink:0}
+.ldot.g{background:var(--gr);animation:glp 2s infinite}
+@keyframes glp{0%,100%{box-shadow:0 0 0 0 rgba(19,136,8,.6)}70%{box-shadow:0 0 0 7px rgba(19,136,8,0)}}
+.ldot.s{background:var(--sf);animation:slp 2s infinite}
+@keyframes slp{0%,100%{box-shadow:0 0 0 0 rgba(255,153,51,.6)}70%{box-shadow:0 0 0 7px rgba(255,153,51,0)}}
+
+/* ══ S1: HERO ══ */
+.hero{position:relative;border-radius:14px;overflow:hidden;
+  min-height:calc(100vh - 52px - 44px);
+  background:radial-gradient(ellipse 90% 70% at 50% 0%,#0d2248 0%,#060e1c 55%,var(--bg) 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:60px 40px;border:1px solid rgba(255,153,51,.12);text-align:center}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,#FF9933 22%,#F8F9FA 50%,#138808 78%,transparent);opacity:.65}
+.h-el{position:absolute;top:0;left:0;width:3px;height:100%;
+  background:linear-gradient(180deg,transparent,var(--sf),transparent);opacity:.6;animation:ep 4s ease-in-out infinite}
+.h-er{position:absolute;top:0;right:0;width:3px;height:100%;
+  background:linear-gradient(180deg,transparent,var(--gr),transparent);opacity:.6;animation:ep 4s ease-in-out infinite .5s}
+@keyframes ep{0%,100%{opacity:.3}50%{opacity:.85}}
+.h-chakra{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:500px;height:500px;opacity:.04;animation:cspin 90s linear infinite;pointer-events:none}
+@keyframes cspin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.ctlf{position:absolute;top:22px;left:22px;width:22px;height:22px;
+  border-top:1.5px solid var(--sf);border-left:1.5px solid var(--sf)}
+.ctrt{position:absolute;top:22px;right:22px;width:22px;height:22px;
+  border-top:1.5px solid var(--gr);border-right:1.5px solid var(--gr)}
+.cblf{position:absolute;bottom:22px;left:22px;width:22px;height:22px;
+  border-bottom:1.5px solid var(--sf);border-left:1.5px solid var(--sf)}
+.cbrt{position:absolute;bottom:22px;right:22px;width:22px;height:22px;
+  border-bottom:1.5px solid var(--gr);border-right:1.5px solid var(--gr)}
+.hcont{position:relative;z-index:2;animation:rise .9s cubic-bezier(.22,1,.36,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.syspill{display:inline-flex;align-items:center;gap:7px;padding:4px 14px;
+  border:1px solid rgba(255,153,51,.25);border-radius:100px;
+  font-size:9px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;
+  color:rgba(255,153,51,.75);background:rgba(255,153,51,.05);margin-bottom:26px}
+.htitle{font-size:clamp(26px,4.5vw,52px);font-weight:900;letter-spacing:-1px;
+  line-height:1.05;text-transform:uppercase;margin-bottom:12px;
+  text-shadow:0 0 60px rgba(255,153,51,.18)}
+.tsf{color:var(--sf);position:relative}
+.tsf::after{content:'';position:absolute;bottom:-3px;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--sf),transparent)}
+.hmiss{font-size:13px;font-weight:500;letter-spacing:6px;text-transform:uppercase;
+  color:rgba(248,249,250,.35);margin-bottom:26px}
+.hdiv{width:220px;height:1px;margin:0 auto 24px;
+  background:linear-gradient(90deg,transparent,rgba(255,153,51,.5),rgba(248,249,250,.3),rgba(19,136,8,.5),transparent)}
+.hquote{max-width:480px;margin:0 auto 48px}
+.qmk{font-size:28px;line-height:.5;color:rgba(255,153,51,.2);font-family:Georgia,serif;display:block;margin-bottom:7px}
+.qtx{font-size:14px;font-style:italic;font-weight:300;color:rgba(248,249,250,.58);letter-spacing:.4px;line-height:1.8}
+.qat{display:block;margin-top:8px;font-size:9px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:rgba(19,136,8,.62)}
+.rtrack{width:100%;max-width:700px}
+.rtlbl{font-size:8px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(248,249,250,.2);text-align:center;margin-bottom:18px}
+.rtrow{display:flex;align-items:center;justify-content:center;position:relative}
+.rtrow::before{content:'';position:absolute;top:18px;left:calc(8% + 18px);right:calc(8% + 18px);height:1px;
+  background:linear-gradient(90deg,var(--sf),rgba(248,249,250,.15),rgba(19,136,8,.12))}
+.rnode{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;position:relative;z-index:2}
+.rring{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px}
+.rring.dn{background:rgba(255,153,51,.1);border:1.5px solid rgba(255,153,51,.42)}
+.rring.ac{background:rgba(255,153,51,.16);border:1.5px solid var(--sf);
+  box-shadow:0 0 16px rgba(255,153,51,.32);animation:rag 2.5s ease-in-out infinite}
+@keyframes rag{0%,100%{box-shadow:0 0 16px rgba(255,153,51,.32)}50%{box-shadow:0 0 28px rgba(255,153,51,.55)}}
+.rring.lk{background:rgba(255,255,255,.02);border:1.5px solid rgba(255,255,255,.07)}
+.rnm{font-size:9px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;text-align:center;max-width:70px;line-height:1.35}
+.rnm.dn{color:rgba(255,153,51,.62)}.rnm.ac{color:var(--sf)}.rnm.lk{color:rgba(248,249,250,.18)}
+.rtag{font-size:7.5px;font-weight:500;letter-spacing:1px;text-transform:uppercase}
+.rtag.dn{color:rgba(19,136,8,.5)}.rtag.ac{color:rgba(255,153,51,.5)}.rtag.lk{color:rgba(255,255,255,.1)}
+.rarr{font-size:9px;color:rgba(255,255,255,.1);margin:0 2px;margin-bottom:26px;flex-shrink:0}
+.hseal{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);
+  font-size:8px;font-weight:500;letter-spacing:3px;text-transform:uppercase;
+  color:rgba(248,249,250,.12);white-space:nowrap;display:flex;align-items:center;gap:10px}
+.sdash{width:24px;height:1px;background:rgba(255,255,255,.07)}
+
+/* ══ S2: PROGRESS ══ */
+.cmdbar{width:100%;background:linear-gradient(135deg,rgba(12,30,58,.9),rgba(6,14,28,.97));
+  border:1px solid rgba(255,153,51,.13);border-top:1px solid rgba(255,153,51,.28);
+  border-radius:14px;position:relative;overflow:hidden;margin-bottom:16px}
+.cmdbar::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--sf) 22%,rgba(248,249,250,.5) 50%,var(--gr) 78%,transparent);opacity:.65}
+.cmdi{display:flex;align-items:stretch}
+.stc{flex:1;padding:26px 18px 22px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;position:relative;gap:5px;transition:background .25s}
+.stc:not(:last-child)::after{content:'';position:absolute;right:0;top:22%;height:56%;width:1px;
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.08),transparent)}
+.stc:hover{background:rgba(255,153,51,.03)}
+.stico{font-size:12px;opacity:.5;margin-bottom:1px}
+.stn{font-family:var(--fm);font-size:clamp(28px,4vw,44px);line-height:1;letter-spacing:-1px;transition:color .4s}
+.ca{color:var(--tx);text-shadow:0 0 20px rgba(248,249,250,.12)}
+.cd{color:var(--sf);text-shadow:0 0 24px rgba(255,153,51,.42)}
+.cr{color:rgba(248,249,250,.38)}
+.ch{color:#7EC8E3;text-shadow:0 0 18px rgba(126,200,227,.28)}
+.cg{color:var(--gr);text-shadow:0 0 22px rgba(19,136,8,.45)}
+.stu{font-size:8.5px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:rgba(248,249,250,.25);margin-top:1px}
+.std{font-size:8px;color:rgba(248,249,250,.18);margin-top:1px}
+.simrow{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:0 2px}
+.simlbl{font-size:8.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:rgba(248,249,250,.22);white-space:nowrap}
+.simsl{flex:1;-webkit-appearance:none;appearance:none;height:3px;border-radius:2px;
+  background:rgba(255,255,255,.07);outline:none;cursor:pointer}
+.simsl::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+  background:var(--sf);border:2px solid var(--bg);box-shadow:0 0 7px rgba(255,153,51,.45);cursor:pointer}
+.simpv{font-family:var(--fm);font-size:10px;color:rgba(255,153,51,.75);min-width:32px;text-align:right}
+.pcon{width:100%;background:linear-gradient(135deg,rgba(12,30,58,.85),rgba(6,14,28,.94));
+  border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:26px 30px 30px;
+  position:relative;overflow:hidden}
+.pcon::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(19,136,8,.55) 30%,rgba(248,249,250,.28) 50%,rgba(255,153,51,.55) 70%,transparent);opacity:.6}
+.conh{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.cont{font-size:9.5px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(248,249,250,.28)}
+.conr{font-family:var(--fm);font-size:9.5px;color:rgba(255,153,51,.55);letter-spacing:.8px}
+.tw{position:relative;padding-bottom:52px}
+.mslbls{position:absolute;top:-20px;left:0;right:0;pointer-events:none}
+.mslbl{position:absolute;transform:translateX(-50%);font-size:7.5px;font-weight:600;
+  letter-spacing:.8px;text-transform:uppercase;color:rgba(248,249,250,.16);white-space:nowrap;transition:color .5s}
+.mslbl.hit{color:rgba(255,153,51,.7)}
+.barbg{height:7px;background:rgba(255,255,255,.05);border-radius:100px;position:relative;overflow:hidden}
+.barf{height:100%;border-radius:100px;
+  background:linear-gradient(90deg,var(--sf) 0%,#f5c230 50%,var(--gr) 100%);
+  transition:width 1s cubic-bezier(.4,0,.2,1);min-width:0;position:relative}
+.barf::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);
+  animation:shim 2.4s linear infinite}
+@keyframes shim{from{transform:translateX(-100%)}to{transform:translateX(400%)}}
+.msmrk{position:absolute;top:-5px;left:0;right:0;pointer-events:none}
+.msdot{position:absolute;transform:translateX(-50%);width:17px;height:17px;border-radius:50%;
+  background:var(--bg);border:1.5px solid rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;font-size:8px;transition:all .5s;z-index:2}
+.msdot.hit{border-color:var(--sf);background:rgba(255,153,51,.1);
+  box-shadow:0 0 0 3px rgba(255,153,51,.1),0 0 14px rgba(255,153,51,.32)}
+.msdot.hit.pulse{animation:msp 2s ease-in-out infinite}
+@keyframes msp{0%,100%{box-shadow:0 0 0 3px rgba(255,153,51,.1),0 0 14px rgba(255,153,51,.32)}50%{box-shadow:0 0 0 7px rgba(255,153,51,.05),0 0 24px rgba(255,153,51,.58)}}
+.msinfo{position:absolute;bottom:0;left:0;right:0}
+.mscard{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:12px}
+.msnm{font-size:8px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;
+  color:rgba(248,249,250,.18);text-align:center;white-space:nowrap;transition:color .5s}
+.msnm.hit{color:rgba(255,153,51,.75)}
+.mspt{font-family:var(--fm);font-size:7.5px;color:rgba(255,255,255,.1);transition:color .5s}
+.mspt.hit{color:rgba(19,136,8,.65)}
+.mstk{width:1px;height:9px;background:rgba(255,255,255,.06);transition:background .5s}
+.mstk.hit{background:rgba(255,153,51,.28)}
+.lvlbadge{margin-top:22px;padding:9px 18px;background:rgba(255,153,51,.05);
+  border:1px solid rgba(255,153,51,.16);border-radius:100px;
+  display:inline-flex;align-items:center;gap:9px;transition:all .5s}
+.lbico{font-size:15px}
+.lblbl{font-size:8.5px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:rgba(248,249,250,.32)}
+.lbnm{font-size:11px;font-weight:700;letter-spacing:.8px;color:var(--sf)}
+.lbdv{width:1px;height:16px;background:rgba(255,255,255,.07)}
+.lbnx{font-size:8.5px;color:rgba(248,249,250,.2);letter-spacing:.4px}
+.resumestrip{padding:8px 14px;background:rgba(255,153,51,.05);border:1px solid rgba(255,153,51,.18);
+  border-left:2.5px solid var(--sf);border-radius:0 9px 9px 0;margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;font-size:9px;color:rgba(248,249,250,.45);
+  font-family:var(--fm);animation:rsfade 5s ease forwards}
+@keyframes rsfade{0%,65%{opacity:1}100%{opacity:0}}
+
+/* ══ S3: SYLLABUS ══ */
+.moditem{width:100%;margin-bottom:10px;border-radius:12px;overflow:hidden;
+  border:1px solid var(--bd);transition:border-color .25s}
+.moditem.open{border-color:var(--bds)}
+.modhead{display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:pointer;
+  background:var(--su);transition:background .2s;position:relative}
+.modhead:hover{background:var(--su2)}
+.modhead::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  border-radius:2px 0 0 2px;background:rgba(255,255,255,.05);transition:background .3s}
+.moditem.inp .modhead::before{background:var(--sf);box-shadow:0 0 8px rgba(255,153,51,.35)}
+.moditem.mst .modhead::before{background:var(--gr);box-shadow:0 0 8px rgba(19,136,8,.28)}
+.modibadge{width:40px;height:40px;border-radius:9px;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;transition:border-color .3s}
+.moditem.inp .modibadge{border-color:rgba(255,153,51,.3)}
+.moditem.mst .modibadge{border-color:rgba(19,136,8,.3)}
+.modmeta{flex:1;min-width:0}
+.modnm{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:2px}
+.modtg{font-size:9.5px;font-style:italic;color:var(--mu)}
+.modright{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.modctr{text-align:right}
+.modcn{font-family:var(--fm);font-size:13px;font-weight:700}
+.modcn .dn{color:var(--sf)}.modcn .tt{color:var(--mu)}
+.modcu{font-size:8px;text-transform:uppercase;letter-spacing:1px;color:rgba(248,249,250,.2);margin-top:1px}
+.ringwrap{position:relative;flex-shrink:0}
+.rsvg{transform:rotate(-90deg)}
+.rtrk{fill:none;stroke:rgba(255,255,255,.06)}
+.rfill{fill:none;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.rpct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:var(--fm);font-size:9px;color:var(--mu)}
+.modchev{font-size:11px;color:rgba(255,255,255,.22);transition:transform .3s;margin-left:4px}
+.moditem.open .modchev{transform:rotate(90deg)}
+.modbody{max-height:0;overflow:hidden;transition:max-height .32s cubic-bezier(.4,0,.2,1)}
+.moditem.open .modbody{max-height:600px}
+.modinner{border-top:1px solid var(--bd);padding:18px 20px 16px}
+.cpts-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}
+.cpt{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;
+  background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.04);
+  font-size:11px;cursor:pointer;transition:all .2s;user-select:none}
+.cpt:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
+.cpt.dn{background:rgba(19,136,8,.07);border-color:rgba(19,136,8,.2)}
+.cptcb{width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .25s;font-size:9px}
+.cpt.dn .cptcb{background:var(--gr);border-color:var(--gr);color:#fff}
+.cptnm{flex:1;color:rgba(248,249,250,.6);transition:color .2s}
+.cpt.dn .cptnm{color:rgba(248,249,250,.85)}
+.modstats{display:flex;gap:16px;margin-bottom:14px;padding:10px 12px;
+  background:rgba(255,255,255,.025);border-radius:7px;font-size:9px}
+.msi{display:flex;align-items:center;gap:5px}
+.msv{font-family:var(--fm);font-weight:700}
+.msv.g{color:var(--gr)}.msv.s{color:var(--sf)}.msv.m{color:rgba(248,249,250,.42)}
+.msx{color:rgba(248,249,250,.35)}
+.modfooter{display:flex;gap:9px}
+
+/* ══ S4: SKILL TREE ══ */
+.backbtn{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;
+  background:var(--su);border:1px solid var(--bd);border-radius:7px;
+  font-size:10px;color:var(--mu);cursor:pointer;margin-bottom:18px;transition:.18s}
+.backbtn:hover{color:var(--tx);border-color:rgba(255,255,255,.2)}
+.treewrap{overflow:auto;padding:10px 0;min-height:300px}
+.treelbl{font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:2px;
+  margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.tcanvas{position:relative}
+.tnode{position:absolute;border-radius:10px;cursor:pointer;transition:all .22s;z-index:2;display:flex;align-items:center}
+.tnode-root{background:linear-gradient(135deg,rgba(12,30,58,.92),rgba(6,14,28,.97));
+  border:1.5px solid var(--bds);box-shadow:0 0 18px rgba(255,153,51,.07);
+  flex-direction:column;justify-content:center;gap:3px;cursor:default}
+.tnroot-nm{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--sf)}
+.tnroot-sub{font-size:8px;color:var(--mu);text-transform:uppercase;letter-spacing:.8px}
+.tnode-leaf{padding:0 10px;gap:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
+.tnode-leaf.avail:hover{border-color:rgba(255,153,51,.28);background:rgba(255,153,51,.04)}
+.tnode-leaf.cpleted{background:rgba(19,136,8,.07);border-color:rgba(19,136,8,.22);
+  box-shadow:0 0 12px rgba(19,136,8,.1)}
+.tncb{width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(255,255,255,.22);
+  display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0;transition:all .3s}
+.cpleted .tncb{background:var(--gr);border-color:var(--gr);color:#fff}
+.tnnm{font-size:10.5px;color:rgba(248,249,250,.6);transition:color .2s}
+.cpleted .tnnm{color:rgba(248,249,250,.88)}
+
+/* ══ S5: MOTIVATION ══ */
+.mpanel{position:relative;border-radius:14px;overflow:hidden;
+  background:radial-gradient(ellipse 80% 100% at 20% 50%,#0c1e3a 0%,#060e1c 60%,var(--bg) 100%);
+  border:1px solid rgba(255,153,51,.13);padding:38px;margin-bottom:20px}
+.mpanel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,#FF9933 22%,#F8F9FA 50%,#138808 78%,transparent);opacity:.6}
+.mpchakra{position:absolute;top:50%;right:-50px;width:320px;height:320px;
+  opacity:.03;animation:cspin 80s linear infinite;pointer-events:none}
+.mpmc{display:flex;align-items:flex-start;gap:28px;position:relative;z-index:2}
+.mpbadge{flex-shrink:0;width:96px;height:96px;position:relative}
+.badgeoct{width:100%;height:100%;animation:brotr 40s linear infinite}
+@keyframes brotr{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.badgeinner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.badgeico{font-size:32px}
+.badgedes{font-family:var(--fm);font-size:8.5px;color:rgba(255,153,51,.5);letter-spacing:1.5px}
+.mptxt{flex:1}
+.mptlbl{font-size:8.5px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(255,153,51,.58);margin-bottom:5px}
+.mptitle{font-size:clamp(18px,2.8vw,26px);font-weight:900;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:5px}
+.mpdesig{font-size:9px;color:rgba(248,249,250,.28);letter-spacing:.5px;margin-bottom:13px}
+.mpsep{height:1px;background:linear-gradient(90deg,transparent,rgba(255,153,51,.35),rgba(248,249,250,.2),rgba(19,136,8,.35),transparent);margin-bottom:13px}
+.mpdesc{font-size:13px;font-style:italic;font-weight:300;color:rgba(248,249,250,.55);line-height:1.8;max-width:500px}
+.mpdesc em{color:rgba(255,153,51,.75);font-style:normal}
+.arcsec{margin-top:30px;position:relative;z-index:2}
+.archd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.arclbl{font-size:9px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:rgba(248,249,250,.28)}
+.arcrk{font-family:var(--fm);font-size:10px;color:rgba(255,153,51,.65);letter-spacing:1px}
+.arcwrap{position:relative;height:14px;margin-bottom:24px}
+.msstrip{display:flex;justify-content:space-between;margin-bottom:16px}
+.mscol{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1}
+.msci{font-size:14px;transition:all .4s;opacity:.2}
+.msci.hit{opacity:1;filter:drop-shadow(0 0 6px rgba(255,153,51,.5))}
+.mscpct{font-family:var(--fm);font-size:8px;color:rgba(255,255,255,.1);transition:color .4s}
+.mscpct.hit{color:rgba(19,136,8,.65)}
+.mscmsg{font-size:8.5px;font-style:italic;color:rgba(248,249,250,.18);text-align:center;max-width:90px;line-height:1.45;transition:color .4s;min-height:22px}
+.mscmsg.curr{color:rgba(255,153,51,.8)}
+.mscmsg.past{color:rgba(248,249,250,.35)}
+.amsg{padding:12px 18px;background:rgba(255,153,51,.05);border:1px solid rgba(255,153,51,.16);
+  border-left:2.5px solid var(--sf);border-radius:0 9px 9px 0;position:relative;overflow:hidden;transition:opacity .3s}
+.amqm{position:absolute;top:-4px;left:11px;font-size:24px;font-family:Georgia,serif;color:rgba(255,153,51,.17);line-height:1}
+.amtx{font-size:13px;font-style:italic;color:rgba(248,249,250,.7);padding-left:22px;line-height:1.65}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;padding:10px 16px;border-radius:9px;
+  font-size:11.5px;font-weight:700;z-index:9999;
+  transform:translateY(60px);opacity:0;transition:.3s ease;display:flex;align-items:center;gap:7px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{background:rgba(19,136,8,.92);border:1px solid var(--gr)}
+.toast.inf{background:rgba(255,153,51,.94);border:1px solid var(--sf);color:#000}
+.toast.er{background:rgba(224,85,85,.92);border:1px solid var(--dg)}
+</style>
+</head>
+<body>
+
+<!-- ══ INTRO OVERLAY ══ -->
+<div id="intro">
+  <div class="i-ico">🏛️</div>
+  <div class="i-t">Operation CGL</div>
+  <div class="i-s">Maths Command Center · Initializing</div>
+  <div class="i-bar"><div class="i-fill"></div></div>
+  <div class="i-cr">Service &nbsp;·&nbsp; Integrity &nbsp;·&nbsp; Excellence</div>
+</div>
+
+<!-- ══ APP SHELL ══ -->
+<div class="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="bico">⚖️</div>
+      <div><div class="bt">Operation CGL</div><div class="bs">Income Tax Inspector Prep</div></div>
+    </div>
+    <div class="tpill"><span class="sdot" id="sdot"></span>Auto-save</div>
+    <div class="tpill">📚 Today: <b id="tb-today">0</b>/20</div>
+    <div class="tpill">✅ Secured: <b id="tb-done">0</b></div>
+    <div class="rnk-chip">
+      <span class="rci" id="rci">🎗️</span>
+      <div><div class="rcl">Rank</div><div class="rcn" id="rcn">Recruit</div></div>
+    </div>
+    <div class="dateblk" id="dateblk"></div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="nl">Mission</div>
+    <div class="ni active" onclick="nav('home')"><span class="ni-ic">🏠</span>Home Base</div>
+    <div class="ni" onclick="nav('progress')"><span class="ni-ic">📡</span>Progress Console</div>
+    <div class="ni" onclick="nav('syllabus')"><span class="ni-ic">🗺️</span>Syllabus Explorer</div>
+    <div class="ni" onclick="nav('mission')"><span class="ni-ic">🎯</span>Mission Brief</div>
+    <div class="tribar"></div>
+    <div class="nl">Status</div>
+    <div class="sb-box">
+      <div class="sb-lbl">Mission Readiness</div>
+      <div class="sb-pb"><div class="sb-pf" id="sbpf" style="width:0%"></div></div>
+      <div class="sb-pv"><span id="sbpct">0%</span> · <span id="sbdn">0</span>/<span id="sbtt">80</span></div>
+    </div>
+    <div style="height:10px"></div>
+    <div class="sb-rst" id="rsbtn" onclick="showReset()">⚠ Reset Progress</div>
+    <div class="rst-confirm" id="rstconf">
+      <div class="rcc-msg">Erase all saved progress? This cannot be undone.</div>
+      <div class="rcc-btns">
+        <button class="rcc-yes" onclick="doReset()">CONFIRM<span class="rcc-cd" id="rcccd"> (8)</span></button>
+        <button class="rcc-no" onclick="hideReset()">Cancel</button>
+      </div>
+    </div>
+    <div class="sb-ft">SSC CGL · Tier-I<br>Quantitative Aptitude<br>80 Concepts · 7 Modules</div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main" id="mainarea">
+
+    <!-- ─── PANEL: HOME ─── -->
+    <div class="panel active" id="panel-home">
+      <div class="hero">
+        <div class="h-el"></div><div class="h-er"></div>
+        <div class="ctlf"></div><div class="ctrt"></div><div class="cblf"></div><div class="cbrt"></div>
+        <div class="h-chakra">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="100" r="96" fill="none" stroke="#F8F9FA" stroke-width="3"/>
+            <circle cx="100" cy="100" r="9" fill="none" stroke="#F8F9FA" stroke-width="2.5"/>
+            <g stroke="#F8F9FA" stroke-width="1.3" stroke-linecap="round">
+              <line x1="100" y1="91" x2="100" y2="13" transform="rotate(0 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(15 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(30 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(45 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(60 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(75 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(90 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(105 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(120 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(135 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(150 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(165 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(180 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(195 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(210 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(225 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(240 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(255 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(270 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(285 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(300 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(315 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(330 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(345 100 100)"/>
+            </g>
+            <g fill="#F8F9FA">
+              <circle cx="100" cy="14" r="2.2" transform="rotate(0 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(15 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(30 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(45 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(60 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(75 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(90 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(105 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(120 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(135 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(150 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(165 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(180 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(195 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(210 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(225 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(240 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(255 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(270 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(285 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(300 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(315 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(330 100 100)"/><circle cx="100" cy="14" r="2.2" transform="rotate(345 100 100)"/>
+            </g>
+          </svg>
+        </div>
+        <div class="hcont">
+          <div class="syspill"><span class="ldot s"></span>Mission Active · SSC CGL Tier-I · Quantitative Aptitude</div>
+          <h1 class="htitle">SSC CGL <span class="tsf">Maths</span><br>Command Center</h1>
+          <p class="hmiss">Mission: Income Tax Inspector</p>
+          <div class="hdiv"></div>
+          <div class="hquote">
+            <span class="qmk">"</span>
+            <span class="qtx">Discipline today becomes authority tomorrow.</span>
+            <span class="qat">— Officer's Creed</span>
+          </div>
+          <div class="rtrack">
+            <div class="rtlbl">Career Progression Track</div>
+            <div class="rtrow" id="rtrow"></div>
+          </div>
+          <div style="display:flex;gap:10px;justify-content:center;margin-top:32px">
+            <button class="btn btn-p" onclick="nav('syllabus')">▶ Begin Mission</button>
+            <button class="btn btn-s" onclick="nav('progress')">📡 Progress Console</button>
+          </div>
+        </div>
+        <div class="hseal"><span class="sdash"></span>Government of India · Staff Selection Commission<span class="sdash"></span></div>
+      </div>
+    </div>
+
+    <!-- ─── PANEL: PROGRESS ─── -->
+    <div class="panel" id="panel-progress">
+      <div class="sh"><div><div class="sh-t">Progress Console</div><div class="sh-s">Mission Status · Live Telemetry</div></div><div class="sh-ln"></div></div>
+      <div id="resumestrip"></div>
+      <div class="cmdbar">
+        <div class="cmdi">
+          <div class="stc"><span class="stico">📋</span><span class="stn ca" id="nt">0</span><span class="stu">Total Concepts</span><span class="std">Full syllabus</span></div>
+          <div class="stc"><span class="stico">✅</span><span class="stn cd" id="nd">0</span><span class="stu">Completed</span><span class="std" id="sdd">0% of mission</span></div>
+          <div class="stc"><span class="stico">⏳</span><span class="stn cr" id="nr">0</span><span class="stu">Remaining</span><span class="std">concepts ahead</span></div>
+          <div class="stc"><span class="stico">🕐</span><span class="stn ch" id="nh">0</span><span class="stu">Study Hours Left</span><span class="std">est. 1.4h each</span></div>
+          <div class="stc"><span class="stico">📅</span><span class="stn cg" id="ng">0</span><span class="stu">Days Remaining</span><span class="std">to exam day</span></div>
+        </div>
+      </div>
+      <div class="simrow">
+        <span class="simlbl">Simulate</span>
+        <input class="simsl" type="range" min="0" max="100" value="0" id="simsl" oninput="simProg(+this.value)">
+        <span class="simpv" id="simpv">0%</span>
+      </div>
+      <div class="pcon">
+        <div class="conh"><span class="cont">Mission Progress Line</span><span class="conr" id="conr">PROGRESS 0% · RANK: RECRUIT</span></div>
+        <div class="tw">
+          <div class="mslbls">
+            <span class="mslbl" style="left:25%" id="lbl25">Foundation Builder</span>
+            <span class="mslbl" style="left:50%" id="lbl50">Serious Contender</span>
+            <span class="mslbl" style="left:75%" id="lbl75">Future Officer</span>
+            <span class="mslbl" style="left:100%" id="lbl100">Inspector Ready</span>
+          </div>
+          <div class="barbg"><div class="barf" id="barf" style="width:0%"></div></div>
+          <div class="msmrk">
+            <div class="msdot" style="left:25%" id="dot25">⭐</div>
+            <div class="msdot" style="left:50%" id="dot50">🌟</div>
+            <div class="msdot" style="left:75%" id="dot75">🎖️</div>
+            <div class="msdot" style="left:100%" id="dot100">👑</div>
+          </div>
+          <div class="msinfo">
+            <div class="mscard" style="left:25%"><div class="mstk" id="tk25"></div><div class="msnm" id="nm25">Foundation Builder</div><div class="mspt" id="pt25">25%</div></div>
+            <div class="mscard" style="left:50%"><div class="mstk" id="tk50"></div><div class="msnm" id="nm50">Serious Contender</div><div class="mspt" id="pt50">50%</div></div>
+            <div class="mscard" style="left:75%"><div class="mstk" id="tk75"></div><div class="msnm" id="nm75">Future Officer</div><div class="mspt" id="pt75">75%</div></div>
+            <div class="mscard" style="left:100%"><div class="mstk" id="tk100"></div><div class="msnm" id="nm100">Inspector Ready</div><div class="mspt" id="pt100">100%</div></div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:center">
+          <div class="lvlbadge"><span class="lbico" id="lbico">🎗️</span>
+            <div><div class="lblbl">Current Rank</div><div class="lbnm" id="lbnm">Recruit</div></div>
+            <div class="lbdv"></div><div class="lbnx" id="lbnx">Next: Foundation Builder at 25%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PANEL: SYLLABUS ─── -->
+    <div class="panel" id="panel-syllabus">
+      <div class="sh"><div><div class="sh-t">Syllabus Explorer</div><div class="sh-s">7 Training Units · 80 Concepts</div></div><div class="sh-ln"></div></div>
+      <div id="modlist"></div>
+    </div>
+
+    <!-- ─── PANEL: SKILL TREE ─── -->
+    <div class="panel" id="panel-tree">
+      <div class="backbtn" onclick="nav('syllabus')">← Back to Syllabus</div>
+      <div class="sh"><div><div class="sh-t" id="treetitle">Skill Tree</div><div class="sh-s" id="treesub">Concept Mastery Map</div></div><div class="sh-ln"></div></div>
+      <div class="treewrap" id="treewrap"></div>
+    </div>
+
+    <!-- ─── PANEL: MISSION BRIEF ─── -->
+    <div class="panel" id="panel-mission">
+      <div class="sh"><div><div class="sh-t">Mission Brief</div><div class="sh-s">Target · Motivation · Progress</div></div><div class="sh-ln"></div></div>
+      <div class="mpanel">
+        <div class="mpchakra">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="100" r="96" fill="none" stroke="#F8F9FA" stroke-width="3"/>
+            <circle cx="100" cy="100" r="9" fill="none" stroke="#F8F9FA" stroke-width="2.5"/>
+            <g stroke="#F8F9FA" stroke-width="1.3" stroke-linecap="round">
+              <line x1="100" y1="91" x2="100" y2="13" transform="rotate(0 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(15 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(30 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(45 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(60 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(75 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(90 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(105 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(120 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(135 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(150 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(165 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(180 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(195 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(210 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(225 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(240 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(255 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(270 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(285 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(300 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(315 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(330 100 100)"/><line x1="100" y1="91" x2="100" y2="13" transform="rotate(345 100 100)"/>
+            </g>
+          </svg>
+        </div>
+        <div class="mpmc">
+          <div class="mpbadge">
+            <svg class="badgeoct" viewBox="0 0 100 100">
+              <polygon points="29,5 71,5 95,29 95,71 71,95 29,95 5,71 5,29" fill="none" stroke="#FF9933" stroke-width="1.5" stroke-opacity=".65"/>
+              <polygon points="32,12 68,12 88,32 88,68 68,88 32,88 12,68 12,32" fill="#030810" stroke="rgba(255,153,51,.2)" stroke-width=".8"/>
+            </svg>
+            <div class="badgeinner"><span class="badgeico">🎖️</span><span class="badgedes">ITO</span></div>
+          </div>
+          <div class="mptxt">
+            <div class="mptlbl">Target Designation</div>
+            <div class="mptitle">Income Tax Inspector</div>
+            <div class="mpdesig">Government of India · Group B Gazetted · Non-Ministerial</div>
+            <div class="mpsep"></div>
+            <div class="mpdesc">You are not just completing maths chapters. You are training for a position of <em>responsibility</em> in the Government of India.</div>
+          </div>
+        </div>
+        <div class="arcsec">
+          <div class="archd"><span class="arclbl">Rank Elevation Arc</span><span class="arcrk" id="arcrk">RECRUIT · 0%</span></div>
+          <div class="arcwrap">
+            <svg width="100%" height="14" viewBox="0 0 1000 14" preserveAspectRatio="none" id="arcsvg">
+              <defs>
+                <linearGradient id="arcg" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:#FF9933"/>
+                  <stop offset="50%" style="stop-color:#F8F9FA"/>
+                  <stop offset="100%" style="stop-color:#138808"/>
+                </linearGradient>
+              </defs>
+              <rect x="0" y="5" width="1000" height="4" rx="2" fill="rgba(255,255,255,.05)"/>
+              <rect x="0" y="5" id="arcfill" width="0" height="4" rx="2" fill="url(#arcg)"/>
+              <circle id="arcdot" cx="0" cy="7" r="6" fill="#FF9933" opacity=".0"/>
+            </svg>
+          </div>
+          <div class="msstrip" id="msstrip"></div>
+          <div class="amsg"><span class="amqm">"</span><span class="amtx" id="amtx">Start your journey — complete your first concepts.</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════
+   SYLLABUS DATA
+══════════════════════════ */
+const MODS=[
+  {id:'ns',name:'Number System',icon:'🔢',tag:'Foundation of all calculation',
+   concepts:[{id:'ns1',n:'Types of Numbers'},{id:'ns2',n:'Divisibility Rules'},{id:'ns3',n:'Prime Numbers'},{id:'ns4',n:'HCF Methods'},{id:'ns5',n:'LCM Methods'},{id:'ns6',n:'HCF-LCM Problems'},{id:'ns7',n:'Basic Remainders'},{id:'ns8',n:'Cyclicity'},{id:'ns9',n:'BODMAS'},{id:'ns10',n:'Fractions & Decimals'},{id:'ns11',n:'Surds & Indices'},{id:'ns12',n:'Simplification'}]},
+  {id:'ar',name:'Arithmetic',icon:'➗',tag:'Core operations & applications',
+   concepts:[{id:'ar1',n:'Percentage Basics'},{id:'ar2',n:'Percentage Problems'},{id:'ar3',n:'Profit & Loss'},{id:'ar4',n:'Discount'},{id:'ar5',n:'Simple Interest'},{id:'ar6',n:'Compound Interest'},{id:'ar7',n:'Averages'},{id:'ar8',n:'Weighted Average'},{id:'ar9',n:'Ratio & Proportion'},{id:'ar10',n:'Partnership'},{id:'ar11',n:'Mixture & Alligation'},{id:'ar12',n:'Time & Work'},{id:'ar13',n:'Pipes & Cisterns'},{id:'ar14',n:'Time Speed Distance'},{id:'ar15',n:'Trains'},{id:'ar16',n:'Boats & Streams'}]},
+  {id:'al',name:'Algebra',icon:'🔡',tag:'Equations, identities & patterns',
+   concepts:[{id:'al1',n:'Linear Equations'},{id:'al2',n:'Simultaneous Eqns'},{id:'al3',n:'Quadratic Equations'},{id:'al4',n:'Basic Identities'},{id:'al5',n:'Advanced Identities'},{id:'al6',n:'Polynomials'},{id:'al7',n:'Inequalities'},{id:'al8',n:'Surds in Algebra'},{id:'al9',n:'Sequence & Series'},{id:'al10',n:'Functions Basics'}]},
+  {id:'ge',name:'Geometry',icon:'📐',tag:'Shapes, angles & spatial logic',
+   concepts:[{id:'ge1',n:'Lines & Angles'},{id:'ge2',n:'Triangle Properties'},{id:'ge3',n:'Congruence'},{id:'ge4',n:'Similarity'},{id:'ge5',n:'Pythagoras Theorem'},{id:'ge6',n:'Circles Basics'},{id:'ge7',n:'Tangents & Chords'},{id:'ge8',n:'Quadrilaterals'},{id:'ge9',n:'Coordinate Geometry'},{id:'ge10',n:'Straight Lines'},{id:'ge11',n:'Parallel Lines'},{id:'ge12',n:'Angle Bisectors'}]},
+  {id:'tr',name:'Trigonometry',icon:'🔭',tag:'Ratios, identities & heights',
+   concepts:[{id:'tr1',n:'Trig Ratios'},{id:'tr2',n:'Standard Angles'},{id:'tr3',n:'Pythagorean Identities'},{id:'tr4',n:'Complementary Angles'},{id:'tr5',n:'Allied Angles'},{id:'tr6',n:'Heights & Distances'},{id:'tr7',n:'Angle of Elevation'},{id:'tr8',n:'Angle of Depression'},{id:'tr9',n:'Multiple Elevations'},{id:'tr10',n:'Trig in Triangles'}]},
+  {id:'me',name:'Mensuration',icon:'📏',tag:'Area, volume & surface mastery',
+   concepts:[{id:'me1',n:'Area of Triangle'},{id:'me2',n:'Area of Quadrilateral'},{id:'me3',n:'Circle & Sector'},{id:'me4',n:'Rectangle & Square'},{id:'me5',n:'Cube & Cuboid'},{id:'me6',n:'Cylinder'},{id:'me7',n:'Cone'},{id:'me8',n:'Sphere & Hemisphere'},{id:'me9',n:'Prism & Pyramid'},{id:'me10',n:'Combined Shapes'},{id:'me11',n:'Volume Problems'},{id:'me12',n:'Surface Area Problems'}]},
+  {id:'di',name:'Data Interpretation',icon:'📊',tag:'Reading charts & extracting truth',
+   concepts:[{id:'di1',n:'Bar Chart Reading'},{id:'di2',n:'Double Bar Charts'},{id:'di3',n:'Line Graph'},{id:'di4',n:'Pie Chart'},{id:'di5',n:'Table DI'},{id:'di6',n:'Mixed DI'},{id:'di7',n:'Approximation in DI'},{id:'di8',n:'Percentage-based DI'}]}
+];
+const TOTAL=MODS.reduce((a,m)=>a+m.concepts.length,0);
+const RANKS=[
+  {at:0,  ico:'🎗️',nm:'Recruit',           nx:'Foundation Builder at 25%'},
+  {at:25, ico:'⭐', nm:'Foundation Builder', nx:'Serious Contender at 50%'},
+  {at:50, ico:'🌟', nm:'Serious Contender',  nx:'Future Officer at 75%'},
+  {at:75, ico:'🎖️', nm:'Future Officer',     nx:'Inspector Ready at 100%'},
+  {at:100,ico:'👑', nm:'Income Tax Inspector',nx:'Mission Accomplished!'}
+];
+const MSGS={0:'Start your journey — complete your first concepts.',25:'You have started the journey.',50:'You are ahead of most aspirants.',75:'You are closer to the uniform.',100:'You are ready for SSC CGL.'};
+const HDEFS=[{ico:'🎗️',nm:'Recruit',req:0},{ico:'⭐',nm:'Aspirant',req:10},{ico:'🎖️',nm:'Contender',req:30},{ico:'🏅',nm:'Future Officer',req:60},{ico:'👑',nm:'Inspector',req:100}];
+
+/* ══════════════════════════
+   STATE & PERSISTENCE
+══════════════════════════ */
+function freshState(){return{v:'1',fc:null,ls:null,sess:0,c:{},td:new Date().toDateString(),tc:0};}
+let S=freshState(),saveT=null,rstT=null,animR=null,cAnim={t:0,d:0,r:0,h:0,g:0};
+
+function loadState(){
+  try{
+    const raw=localStorage.getItem('cgl_app');
+    if(raw){S=Object.assign(freshState(),JSON.parse(raw));if(S.td!==new Date().toDateString()){S.td=new Date().toDateString();S.tc=0;}S.sess=(S.sess||0)+1;return true;}
+  }catch(e){}
+  S=freshState();S.fc=new Date().toISOString();S.sess=1;return false;
+}
+function saveNow(){try{S.ls=new Date().toISOString();localStorage.setItem('cgl_app',JSON.stringify(S));flashDot();}catch(e){}}
+function qSave(){clearTimeout(saveT);saveT=setTimeout(saveNow,800);}
+function flashDot(){const d=document.getElementById('sdot');d.classList.add('flash');setTimeout(()=>d.classList.remove('flash'),750);}
+
+/* ══════════════════════════
+   DERIVED
+══════════════════════════ */
+function getDone(){return Object.values(S.c).filter(Boolean).length;}
+function getPct(){return Math.round(getDone()/TOTAL*100);}
+function getRank(p){let r=RANKS[0];for(const k of RANKS)if(p>=k.at)r=k;return r;}
+function getModDone(m){return m.concepts.filter(c=>S.c[c.id]).length;}
+
+/* ══════════════════════════
+   NAVIGATION
+══════════════════════════ */
+function nav(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  const ni=document.querySelector(`.ni[onclick="nav('${id}')"]`);if(ni)ni.classList.add('active');
+  if(id==='progress')refreshProgress();
+  if(id==='mission')refreshMission();
+  if(id==='syllabus')renderSyllabus();
+  if(id==='home')renderRankTrack();
+}
+
+/* ══════════════════════════
+   TOPBAR / SIDEBAR
+══════════════════════════ */
+function refreshUI(){
+  const done=getDone(),pct=getPct(),rank=getRank(pct);
+  document.getElementById('rci').textContent=rank.ico;
+  document.getElementById('rcn').textContent=rank.nm;
+  document.getElementById('tb-today').textContent=S.tc||0;
+  document.getElementById('tb-done').textContent=done;
+  document.getElementById('sbpf').style.width=pct+'%';
+  document.getElementById('sbpct').textContent=pct+'%';
+  document.getElementById('sbdn').textContent=done;
+  document.getElementById('sbtt').textContent=TOTAL;
+}
+function updateDate(){
+  const n=new Date(),D=['SUN','MON','TUE','WED','THU','FRI','SAT'],M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  document.getElementById('dateblk').innerHTML=`${D[n.getDay()]} ${n.getDate()} ${M[n.getMonth()]} ${n.getFullYear()}<br>${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')} IST`;
+}
+
+/* ══════════════════════════
+   S1: HERO RANK TRACK
+══════════════════════════ */
+function renderRankTrack(){
+  const pct=getPct();
+  const ai=HDEFS.reduce((best,d,i)=>pct>=d.req?i:best,-1);
+  const row=document.getElementById('rtrow');
+  row.innerHTML=HDEFS.map((r,i)=>{
+    const st=i===ai?'ac':i<ai?'dn':'lk';
+    const tag=i===ai?'● Active':i<ai?'✓ Done':'🔒';
+    return `<div class="rnode"><div class="rring ${st}">${r.ico}</div><div class="rnm ${st}">${r.nm}</div><div class="rtag ${st}">${tag}</div></div>${i<HDEFS.length-1?'<div class="rarr">›</div>':''}`;
+  }).join('');
+}
+
+/* ══════════════════════════
+   S2: PROGRESS CONSOLE
+══════════════════════════ */
+function simProg(p){document.getElementById('simpv').textContent=p+'%';applyProg(p);}
+function applyProg(p){
+  const t=TOTAL,d=Math.round(t*p/100),r=t-d;
+  animCounters({t,d,r,h:Math.round(r*1.4),g:Math.max(1,Math.round(74*(1-p/200)))});
+  document.getElementById('barf').style.width=p+'%';
+  [25,50,75,100].forEach(m=>{
+    const hit=p>=m;
+    ['dot','lbl','nm','tk','pt'].forEach(x=>document.getElementById(x+m)?.classList.toggle('hit',hit));
+    document.getElementById('dot'+m)?.classList.toggle('pulse',hit);
+  });
+  const rank=getRank(p);
+  document.getElementById('lbico').textContent=rank.ico;
+  document.getElementById('lbnm').textContent=rank.nm;
+  document.getElementById('lbnx').textContent=p>=100?'🏆 Mission Accomplished!':'Next: '+rank.nx;
+  document.getElementById('conr').textContent=`PROGRESS ${p}% · RANK: ${rank.nm.toUpperCase().replace(/\s/g,'_')}`;
+}
+function animCounters(tgt){
+  cancelAnimationFrame(animR);const s={...cAnim};let p=0;
+  const step=ts=>{if(!step.t0)step.t0=ts;p=Math.min((ts-step.t0)/900,1);const e=1-Math.pow(1-p,3);
+    Object.keys(tgt).forEach(k=>cAnim[k]=Math.round(s[k]+(tgt[k]-s[k])*e));
+    document.getElementById('nt').textContent=cAnim.t;document.getElementById('nd').textContent=cAnim.d;
+    document.getElementById('nr').textContent=cAnim.r;document.getElementById('nh').textContent=cAnim.h;
+    document.getElementById('ng').textContent=cAnim.g;
+    const pp=cAnim.t>0?Math.round(cAnim.d/cAnim.t*100):0;
+    document.getElementById('sdd').textContent=pp+'% of mission';
+    if(p<1)animR=requestAnimationFrame(step);};
+  animR=requestAnimationFrame(step);
+}
+function refreshProgress(){
+  const p=getPct();
+  document.getElementById('simsl').value=p;
+  document.getElementById('simpv').textContent=p+'%';
+  applyProg(p);
+}
+
+/* ══════════════════════════
+   S3: SYLLABUS EXPLORER
+══════════════════════════ */
+function renderSyllabus(){
+  const el=document.getElementById('modlist');el.innerHTML='';
+  MODS.forEach(mod=>{
+    const done=getModDone(mod),tot=mod.concepts.length,pct=Math.round(done/tot*100);
+    const sc=done===tot?'mst':done>0?'inp':'';
+    const circ=2*Math.PI*18,off=circ-(circ*pct/100),ac=done===tot?'#138808':'#FF9933';
+    const d=document.createElement('div');d.className=`moditem ${sc}`;d.dataset.id=mod.id;
+    d.innerHTML=`<div class="modhead" onclick="toggleMod('${mod.id}')">
+      <div class="modibadge">${mod.icon}</div>
+      <div class="modmeta"><div class="modnm">${mod.name}</div><div class="modtg">"${mod.tag}"</div></div>
+      <div class="modright">
+        <div class="modctr"><div class="modcn"><span class="dn">${done}</span><span class="tt"> / ${tot}</span></div><div class="modcu">Concepts</div></div>
+        <div class="ringwrap">
+          <svg class="rsvg" width="42" height="42">
+            <circle class="rtrk" cx="21" cy="21" r="18" stroke-width="3.5"/>
+            <circle class="rfill" cx="21" cy="21" r="18" stroke-width="3.5" stroke="${ac}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
+          </svg>
+          <div class="rpct">${pct}%</div>
+        </div>
+        <div class="modchev">›</div>
+      </div>
+    </div>
+    <div class="modbody"><div class="modinner">
+      <div class="modstats">
+        <div class="msi"><span class="msv g">${done}</span><span class="msx">mastered</span></div>
+        <div class="msi"><span class="msv s">${tot-done}</span><span class="msx">remaining</span></div>
+        <div class="msi"><span class="msv m">~${Math.round((tot-done)*1.4)}h</span><span class="msx">left</span></div>
+      </div>
+      <div class="cpts-grid" id="cg-${mod.id}">
+        ${mod.concepts.map(c=>`<div class="cpt ${S.c[c.id]?'dn':''}" onclick="toggleCpt('${mod.id}','${c.id}',event)">
+          <div class="cptcb">${S.c[c.id]?'✓':''}</div><span class="cptnm">${c.n}</span></div>`).join('')}
+      </div>
+      <div class="modfooter">
+        <button class="btn btn-s" onclick="openTree('${mod.id}')">🌿 Skill Tree</button>
+        <button class="btn btn-s" onclick="nav('mission')">🎯 Mission Brief</button>
+      </div>
+    </div></div>`;
+    el.appendChild(d);
+  });
+}
+function toggleMod(id){
+  const el=document.querySelector(`.moditem[data-id="${id}"]`);
+  const was=el.classList.contains('open');
+  document.querySelectorAll('.moditem.open').forEach(m=>{if(m.dataset.id!==id)m.classList.remove('open');});
+  el.classList.toggle('open',!was);
+}
+function toggleCpt(mid,cid,e){
+  e.stopPropagation();
+  const was=!!S.c[cid];S.c[cid]=!was;
+  if(!was){S.tc=(S.tc||0)+1;toast('✓ Concept secured!','ok');}
+  qSave();refreshUI();renderSyllabus();
+  setTimeout(()=>{const el=document.querySelector(`.moditem[data-id="${mid}"]`);if(el)el.classList.add('open');},10);
+  if(document.getElementById('panel-mission').classList.contains('active'))refreshMission();
+}
+
+/* ══════════════════════════
+   S4: SKILL TREE
+══════════════════════════ */
+function openTree(mid){
+  const mod=MODS.find(m=>m.id===mid);if(!mod)return;
+  nav('tree');
+  document.getElementById('treetitle').textContent=`${mod.icon} ${mod.name} — Skill Tree`;
+  document.getElementById('treesub').textContent=`${mod.tag} · ${mod.concepts.length} concepts`;
+  renderTree(mod);
+}
+function renderTree(mod){
+  const cols=3,nW=155,nH=42,gX=16,gY=54,rW=200,rH=56;
+  const rows=Math.ceil(mod.concepts.length/cols);
+  const cW=Math.max(700,cols*(nW+gX)+60);
+  const cH=rH+gY+rows*(nH+gY*.5)+50;
+  const rX=(cW-rW)/2,rY=18;
+  const done=getModDone(mod),tot=mod.concepts.length,pct=Math.round(done/tot*100);
+  const totalW=cols*(nW+gX)-gX,sX=(cW-totalW)/2,sY=rY+rH+gY;
+  let svg='',nodes='';
+  nodes+=`<div class="tnode tnode-root" style="left:${rX}px;top:${rY}px;width:${rW}px;height:${rH}px;justify-content:center;padding:0 14px;text-align:center">
+    <div class="tnroot-nm">${mod.icon} ${mod.name}</div><div class="tnroot-sub">${pct}% secured · ${done}/${tot}</div></div>`;
+  mod.concepts.forEach((c,i)=>{
+    const col=i%cols,row=Math.floor(i/cols);
+    const x=sX+col*(nW+gX),y=sY+row*(nH+gY*.55);
+    const isDone=!!S.c[c.id];
+    svg+=`<line x1="${rX+rW/2}" y1="${rY+rH}" x2="${x+nW/2}" y2="${y}" stroke="${isDone?'rgba(19,136,8,.38)':'rgba(255,255,255,.07)'}" stroke-width="1"/>`;
+    nodes+=`<div class="tnode tnode-leaf ${isDone?'cpleted':'avail'}" style="left:${x}px;top:${y}px;width:${nW}px;height:${nH}px" onclick="toggleTree('${mod.id}','${c.id}',this)">
+      <div class="tncb">${isDone?'✓':''}</div><div class="tnnm">${c.n}</div></div>`;
+  });
+  document.getElementById('treewrap').innerHTML=`
+    <div class="treelbl"><span class="ldot g"></span>Click any concept node to mark as mastered</div>
+    <div class="tcanvas" style="width:${cW}px;height:${cH}px">
+      <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">${svg}</svg>${nodes}</div>`;
+}
+function toggleTree(mid,cid,el){
+  S.c[cid]=!S.c[cid];
+  el.classList.toggle('cpleted',!!S.c[cid]);
+  const cb=el.querySelector('.tncb');if(cb)cb.textContent=S.c[cid]?'✓':'';
+  if(S.c[cid]){S.tc=(S.tc||0)+1;toast('✓ Concept secured!','ok');}
+  qSave();refreshUI();
+  // update root label
+  const mod=MODS.find(m=>m.id===mid);
+  const rl=document.querySelector('.tnroot-sub');
+  if(rl&&mod){const d=getModDone(mod);rl.textContent=`${Math.round(d/mod.concepts.length*100)}% secured · ${d}/${mod.concepts.length}`;}
+}
+
+/* ══════════════════════════
+   S5: MISSION BRIEF
+══════════════════════════ */
+function refreshMission(){
+  const pct=getPct(),rank=getRank(pct);
+  document.getElementById('arcrk').textContent=`${rank.nm.toUpperCase()} · ${pct}%`;
+  const af=document.getElementById('arcfill'),ad=document.getElementById('arcdot');
+  const w=Math.round(1000*pct/100);
+  af.setAttribute('width',w);ad.setAttribute('cx',Math.max(w,6));ad.setAttribute('opacity',pct>0?'1':'0');
+  const milestones=[{p:25,ico:'⭐'},{p:50,ico:'🌟'},{p:75,ico:'🎖️'},{p:100,ico:'👑'}];
+  document.getElementById('msstrip').innerHTML=milestones.map(m=>{
+    const hit=pct>=m.p,curr=hit&&(pct<(milestones.find(x=>x.p>m.p)?.p||101));
+    return `<div class="mscol">
+      <span class="msci ${hit?'hit':''}">${m.ico}</span>
+      <span class="mscpct ${hit?'hit':''}">${m.p}%</span>
+      <span class="mscmsg ${hit?(curr?'hit curr':'hit past'):''}">${hit?MSGS[m.p]:''}</span>
+    </div>`;
+  }).join('');
+  let msg=MSGS[0];
+  if(pct>=100)msg=MSGS[100];else if(pct>=75)msg=MSGS[75];else if(pct>=50)msg=MSGS[50];else if(pct>=25)msg=MSGS[25];
+  document.getElementById('amtx').textContent=msg;
+}
+
+/* ══════════════════════════
+   RESET FLOW
+══════════════════════════ */
+function showReset(){
+  document.getElementById('rstconf').style.display='block';
+  document.getElementById('rsbtn').style.display='none';
+  let cd=8;document.getElementById('rcccd').textContent=` (${cd})`;
+  rstT=setInterval(()=>{cd--;document.getElementById('rcccd').textContent=` (${cd})`;if(cd<=0){clearInterval(rstT);hideReset();}},1000);
+}
+function hideReset(){
+  clearInterval(rstT);
+  document.getElementById('rstconf').style.display='none';
+  document.getElementById('rsbtn').style.display='block';
+}
+function doReset(){
+  clearInterval(rstT);
+  try{localStorage.removeItem('cgl_app');}catch(e){}
+  S=freshState();S.fc=new Date().toISOString();S.sess=1;
+  hideReset();refreshUI();renderRankTrack();renderSyllabus();refreshProgress();refreshMission();
+  toast('Progress cleared. New mission begins.','inf');
+}
+
+/* ══════════════════════════
+   TOAST
+══════════════════════════ */
+let toastT;
+function toast(msg,type='inf'){
+  const el=document.getElementById('toast');el.innerHTML=msg;el.className=`toast ${type} show`;
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2600);
+}
+
+/* ══════════════════════════
+   RESUME STRIP (S6)
+══════════════════════════ */
+function showResume(){
+  const done=getDone(),pct=getPct(),rank=getRank(pct);
+  const el=document.getElementById('resumestrip');
+  el.className='resumestrip';
+  el.innerHTML=`<span style="width:5px;height:5px;border-radius:50%;background:var(--sf);flex-shrink:0"></span>
+    ↩ MISSION RESUMED &nbsp;·&nbsp; ${pct}% complete &nbsp;·&nbsp; ${done} concepts secured &nbsp;·&nbsp; RANK: ${rank.nm.toUpperCase()}`;
+}
+
+/* ══════════════════════════
+   BOOT
+══════════════════════════ */
+function init(){
+  const returning=loadState();
+  updateDate();setInterval(updateDate,60000);
+  renderRankTrack();renderSyllabus();refreshUI();
+  setTimeout(()=>{applyProg(0);setTimeout(()=>applyProg(getPct()),420);},320);
+  setTimeout(()=>refreshMission(),250);
+  if(returning)setTimeout(()=>showResume(),600);
+  setTimeout(()=>document.getElementById('intro').classList.add('gone'),2800);
+}
+init();
+</script>
+</body>
+</html>
